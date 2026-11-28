@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#3d0f55">
+<meta name="description" content="¡Ayudá a Fran a llegar a su fiesta! Un juego de plataformas para jugar en el celu o la compu.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Super Fran">
+<meta property="og:title" content="Super Fran World">
+<meta property="og:description" content="¡Ayudá a Fran a llegar a su fiesta!">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Super Fran World">
+<meta property="og:locale" content="es_AR">
+<meta property="og:url" content="https://altenehache.github.io/superfranworld5/">
+<meta property="og:image" content="https://altenehache.github.io/superfranworld5/og.jpg">
+<meta property="og:image:secure_url" content="https://altenehache.github.io/superfranworld5/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://altenehache.github.io/superfranworld5/og.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Super Fran World</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+/* Juego a pantalla completa: un solo mundo de fiesta violeta, sin tema claro/oscuro */
+:root{ --bg:#3d0f55; --ink:#3a2142; --btn:rgba(255,255,255,.22); --btnOn:rgba(255,255,255,.45); --pink:#ff4f9a; --gold:#ffd23b;
+  --display:"Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif; color-scheme:dark }
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{padding-left:0;padding-right:0}
+#game{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+canvas#cv{display:block;touch-action:none}
+.pad{position:fixed;bottom:calc(clamp(8px,2.5vh,14px) + env(safe-area-inset-bottom,0px));display:flex;gap:clamp(8px,2.5vh,14px);z-index:5}
+.pad.l{left:calc(14px + env(safe-area-inset-left,0px))}
+.pad.r{right:calc(14px + env(safe-area-inset-right,0px));align-items:flex-end}
+.b{width:clamp(58px,18vh,78px);height:clamp(58px,18vh,78px);border-radius:50%;background:var(--btn);border:3px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;
+  touch-action:none;transition:transform .08s, background .08s;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.b svg{width:44%;height:44%;fill:#fff}
+.b.on{background:var(--btnOn);transform:scale(.93)}
+.b.big{width:clamp(70px,22vh,96px);height:clamp(70px,22vh,96px);background:rgba(255,79,154,.55)}
+.b.act{background:rgba(255,210,59,.45)}
+.b.hint{animation:pulse 0.9s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 4px 0 rgba(0,0,0,.25),0 0 0 0 rgba(255,255,255,.7)}50%{box-shadow:0 4px 0 rgba(0,0,0,.25),0 0 0 14px rgba(255,255,255,0)}}
+#bDown{position:fixed;right:calc(clamp(96px,28vh,130px) + env(safe-area-inset-right,0px));bottom:calc(clamp(96px,28vh,130px) + env(safe-area-inset-bottom,0px));width:clamp(52px,15vh,64px);height:clamp(52px,15vh,64px);z-index:5}
+.top{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;gap:10px;z-index:6}
+.top .b{width:clamp(38px,11vh,46px);height:clamp(38px,11vh,46px);border-width:2px}
+.touch-off .pad, .touch-off #bDown{display:none}
+#rot{position:fixed;inset:0;z-index:20;background:var(--bg);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  font-family:var(--display);font-weight:800;font-size:26px;text-align:center;padding:24px}
+#rot .ph{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:turn 1.8s ease-in-out infinite}
+@keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){.b.hint,#rot .ph{animation:none}}
+</style>
+<div id="game"><canvas id="cv" aria-label="Super Fran World, juego"></canvas></div>
+<div class="top">
+  <div class="b" id="bFull" hidden aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zM15 4h5v5h-2V6h-3zM20 15v5h-5v-2h3v-3zM9 20H4v-5h2v3h3z"/></svg></div>
+  <div class="b" id="bMute" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+  <div class="b" id="bPause" aria-label="Pausa"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></div>
+</div>
+<div class="pad l">
+  <div class="b" id="bL" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M15.5 4 7 12l8.5 8z"/></svg></div>
+  <div class="b" id="bR" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="M8.5 4 17 12l-8.5 8z"/></svg></div>
+</div>
+<div class="pad r">
+  <div class="b act" id="bA" aria-label="Acción"><svg viewBox="0 0 24 24" id="actIcon"><path d="M6 9.5a2.5 2.5 0 1 1 3.4-2.3L14.8 12.6a2.5 2.5 0 1 1 2.3 3.4 2.5 2.5 0 1 1-2.3 3.4 2.5 2.5 0 0 1-.6-1.6L8.8 12.4A2.5 2.5 0 0 1 6 9.5"/></svg></div>
+  <div class="b big" id="bJ" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M12 4 4 13h5v7h6v-7h5z"/></svg></div>
+</div>
+<div class="b" id="bDown" hidden aria-label="Inversión"><svg viewBox="0 0 24 24" id="downIcon"><path d="M12 20 4 11h5V4h6v7h5z"/></svg></div>
+<div id="rot" hidden><div class="ph"></div>Girá el celular para jugar</div>
+<script src="game.js?v=20261128204208"></script>
+</body>
+</html>
