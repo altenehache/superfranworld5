@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Super Fran World 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#3d0f55">
+<meta name="description" content="Acompañá a Fran a llegar a su fiesta en un mundo 3D. Para jugar en el celu o la compu.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Super Fran 3D">
+<meta property="og:title" content="Super Fran World 3D">
+<meta property="og:description" content="¡Acompañá a Fran a llegar a su fiesta!">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:url" content="https://altenehache.github.io/superfranworld5/3d/">
+<meta property="og:image" content="https://altenehache.github.io/superfranworld5/3d/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+/* Juego a pantalla completa: un solo mundo de fiesta violeta, sin tema claro/oscuro */
+:root{ --bg:#3d0f55; --ink:#3a2142; --btn:rgba(255,255,255,.22); --btnOn:rgba(255,255,255,.45); --pink:#ff4f9a; --gold:#ffd23b;
+  --display:"Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif; color-scheme:dark }
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{padding-left:0;padding-right:0}
+#game{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+canvas#cv{display:block;touch-action:none}
+.pad{position:fixed;bottom:calc(clamp(8px,2.5vh,14px) + env(safe-area-inset-bottom,0px));display:flex;gap:clamp(8px,2.5vh,14px);z-index:5}
+.pad.l{left:calc(14px + env(safe-area-inset-left,0px))}
+.pad.r{right:calc(14px + env(safe-area-inset-right,0px));align-items:flex-end}
+.b{width:clamp(58px,18vh,78px);height:clamp(58px,18vh,78px);border-radius:50%;background:var(--btn);border:3px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;
+  touch-action:none;transition:transform .08s, background .08s;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.b svg{width:44%;height:44%;fill:#fff}
+.b.on{background:var(--btnOn);transform:scale(.93)}
+.b.big{width:clamp(70px,22vh,96px);height:clamp(70px,22vh,96px);background:rgba(255,79,154,.55)}
+#bA svg{width:60%;height:60%}
+.b.act{background:rgba(255,210,59,.45)}
+.b.hint{animation:pulse 0.9s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 4px 0 rgba(0,0,0,.25),0 0 0 0 rgba(255,255,255,.7)}50%{box-shadow:0 4px 0 rgba(0,0,0,.25),0 0 0 14px rgba(255,255,255,0)}}
+#bDown{position:fixed;right:calc(clamp(96px,28vh,130px) + env(safe-area-inset-right,0px));bottom:calc(clamp(96px,28vh,130px) + env(safe-area-inset-bottom,0px));width:clamp(52px,15vh,64px);height:clamp(52px,15vh,64px);z-index:5}
+.top{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;gap:10px;z-index:6}
+.top .b{width:clamp(38px,11vh,46px);height:clamp(38px,11vh,46px);border-width:2px}
+.touch-off .pad, .touch-off #bDown{display:none}
+#rot{position:fixed;inset:0;z-index:20;background:var(--bg);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  font-family:var(--display);font-weight:800;font-size:26px;text-align:center;padding:24px}
+#rot .ph{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:turn 1.8s ease-in-out infinite}
+@keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){.b.hint,#rot .ph{animation:none}}
+.top .b{background:rgba(58,18,84,.5)}
+#load{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#4b1766;color:#fff;font:800 24px/1.2 var(--display);transition:opacity .45s}#load.out{opacity:0;pointer-events:none}#load b{font-size:clamp(34px,8vw,64px);line-height:1;color:#ffd23b}#load2{position:fixed;inset:0;z-index:29;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#4b1766;color:#fff;font:800 24px/1.2 var(--display);text-align:center;padding:16px}#load2[hidden]{display:none}#load2 div{width:54px;height:54px;border-radius:50%;border:7px solid rgba(255,255,255,.2);border-top-color:#ffd23b;animation:gira .9s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+#load div{width:min(320px,70vw);height:16px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}#load i{display:block;height:100%;width:4%;border-radius:9px;background:#ff5fa2;transition:width .25s}
+#fxPanel{position:fixed;top:calc(66px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:9;width:300px;max-width:calc(100vw - 24px);max-height:calc(100vh - 80px);overflow:auto;background:#fff;color:var(--ink);border-radius:18px;padding:12px 16px;font:600 16px/1.3 var(--display);touch-action:pan-y;box-shadow:0 10px 30px rgba(40,5,50,.4)}
+#fxPanel h2{margin:0 0 4px;font-size:19px}#fxPanel ol{margin:0;padding:0;list-style:none}#fxPanel label{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer}#fxPanel input{width:20px;height:20px;accent-color:#d8307c;flex:none}
+#fxPanel button{width:100%;min-height:42px;margin-top:6px;border:0;border-radius:12px;background:#d8307c;color:#fff;font:inherit;cursor:pointer}#fxPanel :focus-visible{outline:3px solid #7b3fe0;outline-offset:2px}
+/* botones con volumen: borde blanco, cuerpo de caramelo, brillo arriba y base que se hunde al tocar */
+.b{--a:#c9a2ff;--c:#9a5cf0;--d:#6a2fc4;--h:6px;position:relative;border:3px solid #fff;background:linear-gradient(180deg,var(--a),var(--c) 52%,var(--d));opacity:.94;
+  box-shadow:inset 0 -5px 8px rgba(60,0,60,.22),0 var(--h) 0 var(--d),0 calc(var(--h) + 5px) 12px rgba(45,8,60,.45);transition:transform .07s,box-shadow .07s}
+.b::before{content:"";position:absolute;left:15%;right:15%;top:5%;height:36%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.05));pointer-events:none}
+.b::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:4px solid #ffe066;opacity:0;pointer-events:none}
+.b svg{position:relative;overflow:visible}
+.b.on{background:linear-gradient(180deg,var(--c),var(--c) 52%,var(--a));transform:translateY(5px) scale(.96);box-shadow:inset 0 3px 8px rgba(60,0,60,.3),0 1px 0 var(--d),0 3px 6px rgba(45,8,60,.4)}
+.b.big{--a:#ff9cc8;--c:#ff4f93;--d:#c81f69;--h:7px;background:linear-gradient(180deg,var(--a),var(--c) 52%,var(--d))}
+.b.act{--a:#ffe88a;--c:#ffc02e;--d:#d98200;background:linear-gradient(180deg,var(--a),var(--c) 52%,#f0a015)}
+#bDown{--a:#8ff0d0;--c:#22bd8a;--d:#0f8a63;position:fixed}
+.b.big.on,.b.act.on{background:linear-gradient(180deg,var(--c),var(--c) 52%,var(--a))}
+#bA svg{width:66%;height:66%}#bJ svg,#bL svg,#bR svg,#bDown svg{width:50%;height:50%;stroke:#fff;stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 2px 0 rgba(70,0,70,.35))}
+.top .b{--h:3px;border-width:2px;background:linear-gradient(180deg,var(--a),var(--c) 52%,var(--d))}
+.b.hint{animation:none}.b.hint::after{animation:aro .9s ease-out infinite}
+@keyframes aro{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){.b.hint::after{animation:none;opacity:1}}
+</style>
+<div id="load" role="status"><b>Super Fran World</b><div><i></i></div><span>Preparando la cocina…</span></div>
+<div id="load2" role="status" hidden><div><i></i></div><span></span></div>
+<div id="game"><canvas id="cv" aria-label="Super Fran World, juego"></canvas></div>
+<div class="top">
+  <div class="b" id="bFx" style="visibility:hidden" role="button" aria-label="Efectos gráficos"><svg viewBox="0 0 24 24"><path d="M12 2.5 14 9l6.5 2-6.5 2-2 6.5L10 13l-6.5-2L10 9zM19 15.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg></div>
+  <div class="b" id="bFull" hidden aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zM15 4h5v5h-2V6h-3zM20 15v5h-5v-2h3v-3zM9 20H4v-5h2v3h3z"/></svg></div>
+  <div class="b" id="bMute" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+  <div class="b" id="bPause" aria-label="Pausa"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#ffdcae"/></linearGradient><linearGradient id="gV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c58bff"/><stop offset="1" stop-color="#7a34e0"/></linearGradient><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9ccb"/><stop offset="1" stop-color="#ec3a88"/></linearGradient><linearGradient id="gO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f59a12"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd3ff"/><stop offset="1" stop-color="#2a86ea"/></linearGradient></defs></svg>
+<section id="fxPanel" hidden aria-label="Efectos gráficos"><h2>Efectos gráficos</h2><ol></ol><button type="button">Cerrar</button></section>
+<div class="pad l">
+  <div class="b" id="bL" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M15.5 4 7 12l8.5 8z"/></svg></div>
+  <div class="b" id="bR" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="M8.5 4 17 12l-8.5 8z"/></svg></div>
+</div>
+<div class="pad r">
+  <div class="b act" id="bA" aria-label="Acción"><svg viewBox="0 0 24 24" id="actIcon"><g transform="translate(0 1.4)" fill="#8a3f00" stroke="#8a3f00" stroke-width="1.6" opacity=".5"><g transform="rotate(-45 12 12)"><rect x="5.6" y="9.7" width="12.8" height="4.6"/><circle cx="5.2" cy="9.1" r="3.2"/><circle cx="5.2" cy="14.9" r="3.2"/><circle cx="18.8" cy="9.1" r="3.2"/><circle cx="18.8" cy="14.9" r="3.2"/></g></g><g fill="#fff" stroke="#fff" stroke-width="1.6"><g transform="rotate(-45 12 12)"><rect x="5.6" y="9.7" width="12.8" height="4.6"/><circle cx="5.2" cy="9.1" r="3.2"/><circle cx="5.2" cy="14.9" r="3.2"/><circle cx="18.8" cy="9.1" r="3.2"/><circle cx="18.8" cy="14.9" r="3.2"/></g></g><g fill="#fff1d6"><g transform="rotate(-45 12 12)"><rect x="5.6" y="9.7" width="12.8" height="4.6"/><circle cx="5.2" cy="9.1" r="3.2"/><circle cx="5.2" cy="14.9" r="3.2"/><circle cx="18.8" cy="9.1" r="3.2"/><circle cx="18.8" cy="14.9" r="3.2"/></g></g><path d="M9.300 13.200l4.600-4.600" stroke="#fff" stroke-width="1.500" stroke-linecap="round" opacity=".95"/></svg></div>
+  <div class="b big" id="bJ" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M12 4 4 13h5v7h6v-7h5z"/></svg></div>
+</div>
+<div class="b" id="bDown" hidden aria-label="Inversión"><svg viewBox="0 0 24 24" id="downIcon"><path d="M12 20 4 11h5V4h6v7h5z"/></svg></div>
+<div id="rot" hidden><div class="ph"></div>Girá el celular para jugar</div>
+<script src="game.js"></script>
+<script src="chars.js"></script>
+<script type="module" src="render3d.js"></script>
+</body></html>
