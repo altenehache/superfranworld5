@@ -1090,14 +1090,8 @@ const Title = {
     c.restore();
     if (ph >= 10 && ph < 13 && Math.random() < 0.2) puff(tx + 6, 260, 1, { type: 'star', cols: ['#fff', '#ff9fcc'], sp: 40, g: 0, size: 4, life: 0.5 });
   },
-  legend(c) {
-    const LN = ['Acompaña a Fran a llegar a la', 'fiesta de cumpleaños mientras', 'descubres sus mundos favoritos'];
-    c.font = `800 22px ${FONT}`; const bw = Math.max(...LN.map(l => c.measureText(l).width)) + 44, bh = 94, bx = VW / 2 - bw / 2 - 26, by = 306;
-    c.fillStyle = 'rgba(48,14,72,.62)'; c.beginPath(); c.roundRect(bx, by, bw, bh, 22); c.fill();
-    LN.forEach((l, i) => txt(c, l, bx + bw / 2, by + 23 + i * 25, 22, i === 2 ? '#ffe066' : '#fff', 'center', 'rgba(58,18,84,.9)', 4));
-  },
   draw(c, t) {
-    if (D3()) { try { G3D.draw(this, t, [0, 0], 'title'); const p = 0.5 + Math.sin(t * 4) * 0.5; this.legend(c); txt(c, save.unlocked > 1 || totalGems() > 0 ? TAP + ' para seguir jugando' : TAP + ' para jugar', VW / 2, 508, 29 + p * 3, '#ffe066'); return; } catch (e) { console.error(e); G3D.on = false; G3D.show(false); } }
+    if (D3()) { try { G3D.draw(this, t, [0, 0], 'title'); const p = 0.5 + Math.sin(t * 4) * 0.5; this.over(c, t); return; } catch (e) { console.error(e); G3D.on = false; G3D.show(false); } }
     const g = c.createLinearGradient(0, 0, 0, VH); g.addColorStop(0, '#b4207f'); g.addColorStop(1, '#4a1266'); c.fillStyle = g; c.fillRect(0, 0, VW, VH);
     for (let i = 0; i < 26; i++) { const x = (i * 137 + t * 12) % (VW + 40) - 20, y = (i * 71) % 300 + 20; star(c, x, y, 2 + (i % 3), 'rgba(255,255,255,.35)', t + i); }
     c.fillStyle = '#ff9fcc'; c.beginPath(); c.ellipse(VW / 2, VH + 120, VW * 0.8, 240, 0, 0, TAU); c.fill();
@@ -1106,13 +1100,6 @@ const Title = {
     glow(c, VW / 2, 150, 330, '#ff9fe0', 0.35);
     for (let i = 0; i < 9; i++) { const x = ((i * 211 + t * (8 + i * 2)) % (VW + 200)) - 100, y = 330 - (i * 67) % 260 + Math.sin(t * 0.5 + i) * 12; glow(c, x, y, 26 + (i % 4) * 14, '#ffd0f0', 0.16); }
     bigLogo(c, VW / 2 - 55, 52, t);
-    { // leyenda de la intro
-      const LN = ['Acompaña a Fran a llegar a la', 'fiesta de cumpleaños mientras', 'descubres sus mundos favoritos'];
-      c.font = `800 22px ${FONT}`; const bw = Math.max(...LN.map(l => c.measureText(l).width)) + 44, bh = 102, bx = VW / 2 - bw / 2, by = 280;
-      c.fillStyle = 'rgba(58,18,84,.55)'; c.beginPath(); c.roundRect(bx, by, bw, bh, 22); c.fill();
-      c.lineWidth = 2; c.strokeStyle = 'rgba(255,208,240,.55)'; c.stroke();
-      LN.forEach((l, i) => txt(c, l, VW / 2, by + 26 + i * 25, 22, i === 2 ? '#ffe066' : '#fff', 'center', 'rgba(58,18,84,.9)', 5));
-    }
     this.drawTrapeze(c, t);
     const dx = ((t * 120) % (VW + 300)) - 150;
     for (let i = 0; i < 3; i++) { shadow(c, dx - i * 60, 478, 24, 0.22); c.save(); c.translate(dx - i * 60, 478); c.scale(1.4, 1.4); drawDog(c, COATS[i], 'run', t + i * 0.3); c.restore(); }
@@ -1120,7 +1107,7 @@ const Title = {
     c.save(); c.translate(Math.min(VW - 120, VW / 2 + 330), 470); SFW.drawMartinoLab(c, 1.6, t, 'brew'); c.restore();
     drawParts(c);
     const p = 0.5 + Math.sin(t * 4) * 0.5;
-    txt(c, save.unlocked > 1 || totalGems() > 0 ? TAP + ' para seguir jugando' : TAP + ' para jugar', VW / 2, 515, 28 + p * 3, '#ffe066');
+    this.over(c, t);
   },
 };
 
@@ -1333,7 +1320,7 @@ const MapScene = {
     if (this.msg > 0) { c.globalAlpha = Math.min(1, this.msg * 2); c.font = `800 28px ${FONT}`; const mw = c.measureText(this.msgText).width + 70; card(c, VW / 2 - mw / 2, VH - 112, mw, 58, '#ff5fa2', 29);
       txt(c, this.msgText, VW / 2, VH - 81, 28, INK, 'center', null); c.globalAlpha = 1; }
     if (TEST_MODE) txt(c, 'MODO PRUEBA: todos los niveles abiertos', VW / 2, 104, 18, '#fff', 'center', 'rgba(58,33,66,.7)', 4);
-    if (!isTouch) txt(c, '← → para elegir · Espacio para entrar', VW / 2, VH - 20, 20, '#fff', 'center', 'rgba(58,33,66,.6)', 4);
+    if (!isTouch) txt(c, '← → para elegir · Espacio para entrar · ↑ dificultad', VW / 2, VH - 20, 20, '#fff', 'center', 'rgba(58,33,66,.6)', 4);
   },
   counters(c, t) {
     c.save(); c.translate(26, 34); card(c, 0, -20, 186, 44, '#c79bff', 22);
@@ -1400,12 +1387,12 @@ const Level = {
   moments() { const m = []; ['cook', 'sing', 'paint', 'eat'].forEach((k, i) => { if (save.items[i]) m.push(k); }); return m.length ? m : ['wave']; },
 
   hurt() {
-    const f = this.f; if (f.inv > 0 || f.st === 'hurt' || this.state !== 'play') return;
+    const f = this.f; if (EASY() || f.bub || f.inv > 0 || f.st === 'hurt' || this.state !== 'play') return;
     f.st = 'hurt'; f.hurtT = 0; f.vy = -420; f.vx = -f.dir * 120; f.tela = null; this.lives--; this.lostT = 0; Audio.sfx('hurt'); FX.shake(0.6); FX.hitStop(0.1); FX.doFlash('255,80,120', 0.3);
     puff(f.x, f.y - 70, 8, { type: 'star', cols: ['#ffe066', '#fff'], sp: 160, g: 200, size: 6 });
   },
   fall() {
-    if (this.state !== 'play' || this.f.st === 'hurt') return;
+    if (this.state !== 'play' || this.f.st === 'hurt') return; if (EASY()) return this.startBub();
     this.lives--; this.lostT = 0; Audio.sfx('hurt'); FX.shake(0.45); FX.doFlash('255,170,90', 0.25); this.f.st = 'hurt'; this.f.hurtT = 0.5; this.f.vx = 0; this.f.vy = 0; this.f.fell = true;
     puff(this.f.x, 500, 14, { cols: ['#ffd9b0', '#fff'], sp: 200, ang: -Math.PI / 2, spread: 1.5, g: 500, size: 6 });
   },
@@ -1413,7 +1400,7 @@ const Level = {
   update(dt) {
     if (Input.pauseP && this.state === 'play') { this.state = 'pause'; this.pauseSel = 0; Audio.sfx('tap'); Audio.muffle(true); return; }
     if (this.state === 'pause') return this.updPause();
-    if (this.state === 'oops') { this.bT += dt; if (this.bT > 0.8 && Input.anyP) { this.load(this.L.id); Audio.play(this.L.song); } return; }
+    if (this.state === 'oops') return this.updOops(dt);
     if (this.state === 'win') return this.updWin(dt);
     if (this.state === 'talk') return this.updTalk(dt);
     if (this.state === 'tip') return this.updTip(dt);
@@ -1428,7 +1415,7 @@ const Level = {
       if (f.hurtT > 1.0) { f.fell = false; if (this.lives <= 0) { this.state = 'oops'; this.bT = 0; Audio.sfx('oops'); } else this.respawn(false); }
       this.updWorld(dt); this.updCam(dt); return;
     }
-    if (f.st === 'hang' || f.st === 'invert' || f.st === 'bridge') this.updTela(dt); else this.updRun(dt);
+    if (f.bub) this.updBub(dt); else if (f.st === 'hang' || f.st === 'invert' || f.st === 'bridge') { if (EASY()) this.autoTela(dt); this.updTela(dt); } else this.updRun(dt);
     this.updWorld(dt);
     this.collect();
     this.updCam(dt);
@@ -1450,17 +1437,18 @@ const Level = {
     if (dir) f.dir = dir;
     if (f.boostT > 0) f.boostT -= dt;
     if (this.L.bike && !this.bikeOn && f.ground && Math.abs(f.x - this.L.bike.x) < 46) this.mountBike();
-    const slick = f.ground && Math.abs(f.y - GROUND) < 2 && this.onSlick(f.x), target = f.boostT > 0 && !f.ground ? f.dir * 580 : dir * RUN * (this.bikeOn ? 1.35 : 1), acc = f.ground ? (slick ? 600 : this.bikeOn ? 1500 : 2200) : 1500;
+    const slick = f.ground && Math.abs(f.y - GROUND) < 2 && this.onSlick(f.x), target = f.boostT > 0 && !f.ground ? f.dir * 580 : dir * RUN * (this.bikeOn ? 1.35 : 1) * (EASY() && this.pz && !this.pz.ok && f.x > this.L.drums.pads[0].x - 30 && f.x < this.L.drums.pads[this.L.drums.pads.length - 1].x + 80 ? 0.44 : 1), acc = f.ground ? (slick ? 600 : this.bikeOn ? 1500 : 2200) : 1500;
     f.vx += clamp(target - f.vx, -acc * dt, acc * dt);
     if (slick && Math.abs(f.vx) > 70 && (!dir || Math.sign(dir) !== Math.sign(f.vx))) {   // patina: chispas de hielo
       f.skid = (f.skid || 0) - dt; if (f.skid <= 0) { f.skid = 0.22; Audio.sfx('skid'); }
       if (Math.random() < dt * 30) puff(f.x + Math.sign(f.vx) * 10, f.y - 2, 1, { type: 'star', cols: ['#fff', '#bfe8ff'], sp: 90, ang: -Math.PI / 2 - Math.sign(f.vx) * 0.6, spread: 0.9, g: 260, size: 4, life: 0.4 }); }
+    if (EASY()) { this.autoJump(dt, dir); if (f.bub) return; }
     f.coyote = f.ground ? 0.12 : f.coyote - dt;
     f.buf = Input.jumpP && !strumming ? 0.14 : f.buf - dt;
     if (f.buf > 0 && f.coyote > 0) { f.vy = -JUMPV; f.ground = false; f.coyote = 0; f.buf = 0; f.noCut = false; f.sq.q = 0.2; f.sq.v = 2; Audio.sfx('jump'); puff(f.x, f.y, 5, { cols: this.dust(), sp: 80, ang: -Math.PI / 2, spread: 2.5, g: 0, life: 0.35, size: 4 }); }
-    if (!Input.jump && f.vy < -380 && !f.noCut) f.vy += GRAV * 0.55 * dt; // salto más corto si suelta
+    if (!Input.jump && !f.auto && f.vy < -380 && !f.noCut) f.vy += GRAV * 0.55 * dt; // salto más corto si suelta
     // gravedad con "flotadita" en la punta del salto y caída un poco más firme
-    let g = GRAV; if (!f.ground && Math.abs(f.vy) < 120 && Input.jump) g *= 0.6; else if (f.vy > 0) g *= 1.1;
+    let g = GRAV; if (!f.ground && Math.abs(f.vy) < 120 && (Input.jump || f.auto)) g *= 0.6; else if (f.vy > 0) g *= 1.1;
     f.vy = Math.min(f.vy + g * dt, 1050);
     const wasGr = f.ground;
     this.move(f, f.vx * dt, f.vy * dt);
@@ -1472,7 +1460,7 @@ const Level = {
       if (j.ramp) { Audio.sfx('whoosh'); Audio.sfx('jump'); FX.shake(0.16); puff(f.x, GROUND - 10, 14, { cols: ['#f6cf8e', '#b6ecaa', '#fff'], sp: 220, ang: -Math.PI * 0.75, spread: 1.4, g: 500, size: 5, life: 0.6 }); }
       else { Audio.sfx('boing'); FX.shake(0.12); puff(j.x, GROUND - 20, 9, { cols: this.theme === 'park' ? ['#2fb3ff', '#bfe8ff', '#fff'] : ['#ff7fb0', '#ffd0e6', '#fff'], sp: 170, ang: -Math.PI / 2, spread: 2.2, g: 500, size: 5, life: 0.5 }); } }
     if (f.trail > 0) { f.trail -= dt; if (Math.random() < dt * 40) puff(f.x + (Math.random() - 0.5) * 16, f.y - 40 + (Math.random() - 0.5) * 30, 1, { type: 'star', cols: ['#ffe066', '#fff', '#ff9fcc'], sp: 20, g: 0, size: 4, life: 0.45 }); }
-    if (f.y > 640) { this.fall(); return; }
+    if (f.y > (EASY() ? 560 : 640)) { this.fall(); return; }
     // agarrarse de una tela
     if (!f.ground && f.grabCool <= 0) {
       for (const tl of this.L.telas) {
@@ -1609,6 +1597,7 @@ const Level = {
   hitPad(s) {
     const pz = this.pz, kind = s.pad; this.flashPad(kind, false);
     const again = pz.lastLand === kind; pz.lastLand = kind;   // rebotar varias veces en el mismo tambor no cuenta como error
+    if (EASY()) { if (pz.ok) return; pz.demo = -1; pz.quiet = 0; pz.got = pz.seq.slice(0, ++pz.i); setTimeout(() => Audio.sfx('ding'), 120); if (pz.i >= pz.seq.length) this.solvePuzzle(); return; }   // en fácil cualquier tambor suma
     if (pz.ok || pz.demo >= 0 || again) return;
     if (this.L.drums.mix) {   // mezcla de colores: hay que pisar los dos cubos correctos (en cualquier orden); el equivocado vuelve a empezar
       pz.quiet = 0; if (pz.got.includes(kind)) return;
@@ -1679,9 +1668,9 @@ const Level = {
       }
       else if (near) {
         d.dir = Math.sign(dx) || d.dir; d.st = 'run';
-        const sp = d.g ? 165 : 150; d.x += d.dir * sp * dt;
+        if (EASY() && Math.abs(dx) < 72 + d.id.charCodeAt(1) % 4 * 28) { d.st = 'sit'; if (Math.random() < dt * 0.9) puff(d.x, d.y - 46, 1, { type: 'heart', cols: ['#ff4f7f', '#ff8fc2'], sp: 24, g: -50, size: 8, life: 0.9 }); } else d.x += d.dir * (d.g ? 165 : 150) * dt;
         d.barkT -= dt; if (d.barkT <= 0) { d.barkT = 1.6 + Math.random(); Audio.sfx('bark'); }
-        if (Math.abs(dx) < 112 && Math.abs(f.y - d.y) < 120) { d.crouch = 0.24; Audio.sfx('yip'); }
+        if (!EASY() && Math.abs(dx) < 112 && Math.abs(f.y - d.y) < 120) { d.crouch = 0.24; Audio.sfx('yip'); }
       } else { d.st = 'sit'; d.dir = Math.sign(dx) || d.dir; }
       d.x = clamp(d.x, lo, hi);
       // ¿le salta encima?
@@ -1816,12 +1805,12 @@ const Level = {
   },
   updPause() {
     if (Input.pauseP) { this.state = 'play'; Audio.muffle(false); return; }
-    const opts = 3;
+    const opts = 4;
     if (Input.leftP || Input.upP) this.pauseSel = (this.pauseSel + opts - 1) % opts;
     if (Input.rightP || Input.downP) this.pauseSel = (this.pauseSel + 1) % opts;
-    const pick = i => { Audio.sfx('tap'); if (i < 2) Audio.muffle(false); if (i === 0) this.state = 'play'; else if (i === 1) { this.state = 'play'; go(MapScene); } else { Audio.setMuted(!save.muted); muteIcon(); } };
+    const pick = i => { Audio.sfx('tap'); if (i < 2) Audio.muffle(false); if (i === 0) this.state = 'play'; else if (i === 1) { this.state = 'play'; go(MapScene); } else if (i === 2) { Audio.setMuted(!save.muted); muteIcon(); } else { save.mode = EASY() ? 'hard' : 'easy'; if (this.lives < 1) this.lives = 5; persist(); } };
     if (Input.jumpP || Input.actP || Input.enterP) pick(this.pauseSel);
-    if (Input.tap) this.pauseBtns().forEach((b, i) => { if (Math.abs(Input.tap.x - b.x) < 150 && Math.abs(Input.tap.y - b.y) < 32) pick(i); });
+    if (Input.tap) this.pauseBtns().forEach((b, i) => { if (Math.abs(Input.tap.x - b.x) < 165 && Math.abs(Input.tap.y - b.y) < 35) pick(i); });
   },
   pauseBtns() { return [{ x: VW / 2, y: 250, t: 'Seguir jugando' }, { x: VW / 2, y: 325, t: 'Volver al mapa' }, { x: VW / 2, y: 400, t: save.muted ? 'Prender sonido' : 'Apagar sonido' }]; },
 
@@ -2794,9 +2783,9 @@ const Level = {
   drawHUD(c, t) {
     const plate = (x, w) => { c.beginPath(); c.roundRect(x, 20, w, 50, 25); c.fillStyle = 'rgba(58,20,80,.42)'; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.35)'; c.stroke(); };
     // caramelos-vidas
-    plate(12, 236);
+    if (this.f.bub) this.drawBub(c, t); plate(12, 236); if (EASY()) this.easyTag(c, t);
     const cols = ['#ff5fa2', '#ff9b2f', '#ffd23b', '#3ccf7a', '#2fb3ff'];
-    for (let i = 0; i < 5; i++) { c.save(); c.translate(42 + i * 44, 53); const on = i < this.lives;
+    for (let i = 0; i < (EASY() ? 0 : 5); i++) { c.save(); c.translate(42 + i * 44, 53); const on = i < this.lives;
       if (on) { const last = this.lives === 1 ? 1 + Math.sin(t * 8) * 0.08 : 1; c.rotate(Math.sin(t * 2 + i) * 0.06); c.scale(last, last); } else c.globalAlpha = 0.25;
       drawCandy(c, cols[i], 1.3); c.restore();
       if (i === this.lives && this.lostT < 0.5) { const k = this.lostT / 0.5; c.save(); c.translate(42 + i * 44, 45 - k * 26); c.globalAlpha = 1 - k; c.scale(1 + k * 1.2, 1 + k * 1.2); c.rotate(k * 2); drawCandy(c, cols[i], 1.3); c.restore(); } }
@@ -2865,6 +2854,142 @@ const Level = {
   },
 };
 
+// ======================= Modo fácil, cuento de la intro y pantallas nuevas =======================
+const EASY = () => save.mode === 'easy';
+const CANDY = { pink: ['#ff9cc8', '#ff4f93', '#c81f69'], green: ['#8ff0d0', '#22bd8a', '#0f8a63'], violet: ['#c9a2ff', '#9a5cf0', '#6a2fc4'], gold: ['#ffe88a', '#ffb52e', '#d98200'] };
+function btn(c, x, y, w, h, s, k, sel, size = 26, t = 0) {   // botón caramelo (x, y = centro), igual a los táctiles
+  const [a, b, d] = CANDY[k], r = h / 2, rr = (dx, dy, e) => { c.beginPath(); c.roundRect(x - w / 2 - e + dx, y - h / 2 - e + dy, w + e * 2, h + e * 2, r + e); };
+  if (sel && !isTouch) { rr(0, 2, 9 + Math.sin(t * 6)); c.fillStyle = '#ffe066'; c.fill(); }
+  c.save(); c.shadowColor = 'rgba(45,8,60,.45)'; c.shadowBlur = 12 * scale * dpr; c.shadowOffsetY = 5 * scale * dpr; rr(0, 6, 3); c.fillStyle = d; c.fill(); c.restore();
+  rr(0, 0, 3); c.fillStyle = '#fff'; c.fill(); const g = c.createLinearGradient(0, y - h / 2, 0, y + h / 2); g.addColorStop(0, a); g.addColorStop(0.5, b); g.addColorStop(1, b); rr(0, 0, 0); c.fillStyle = g; c.fill();
+  const g2 = c.createLinearGradient(0, y - h / 2, 0, y); g2.addColorStop(0, 'rgba(255,255,255,.75)'); g2.addColorStop(1, 'rgba(255,255,255,.05)'); c.beginPath(); c.roundRect(x - w / 2 + r * 0.5, y - h / 2 + 3, w - r, h * 0.4, h * 0.2); c.fillStyle = g2; c.fill();
+  txt(c, s, x, y + 2, size, '#fff', 'center', d, 4);
+}
+const inBtn = (b, p) => p && Math.abs(p.x - b.x) < b.w / 2 + 8 && Math.abs(p.y - b.y) < b.h / 2 + 10;
+function wrap(c, s, size, max) { c.font = `800 ${size}px ${FONT}`; const out = []; let cur = ''; for (const w of s.split(' ')) { const q = cur ? cur + ' ' + w : w; if (c.measureText(q).width > max && cur) { out.push(cur); cur = w; } else cur = q; } out.push(cur); return out; }
+const popIn = (t, sp = 4) => { const k = Math.min(1, t * sp); return k < 1 ? Math.max(0.01, 1 + Math.pow(2, -9 * k) * Math.sin((k * 9 - 0.75) * 2.1)) : 1; };
+function popped(c, x, y, t, fn) { const e = popIn(t); c.save(); c.translate(x, y); c.scale(e, e); c.translate(-x, -y); fn(); c.restore(); }
+function pic(c, im, x, y, w, h, r) { c.save(); c.beginPath(); c.roundRect(x, y, w, h, r); c.clip(); if (im) { const k = Math.max(w / im.width, h / im.height), a = im.width * k, b = im.height * k; c.drawImage(im, x + (w - a) / 2, y + (h - b) / 2, a, b); } else { c.fillStyle = '#ffd0e6'; c.fill(); } c.restore(); }
+
+// ---- el cuento: aparece de a una frase ----
+const STORY = [
+  { who: 'f', text: '¡Hola! Soy Fran y hoy es mi fiesta de cumpleaños.', hl: ['fiesta'] },
+  { who: 'f', text: 'Para llegar tengo que cruzar mis cinco mundos favoritos.', hl: ['mundos', 'favoritos'] },
+  { who: 'm', text: 'Yo te espero en cada uno con un invento nuevo.', hl: ['invento'] },
+  { who: 'f', text: '¿Me acompañás?', hl: ['acompañás'], b: '¡Vamos!' },
+];
+// ---- selector de dificultad ----
+const Pick = {
+  on: false, sel: 0, t: 0, cb: null, done: 0,
+  open(cb) { this.on = true; this.t = 0; this.done = 0; this.sel = save.mode === 'hard' ? 1 : 0; this.cb = cb; Audio.sfx('swish'); releaseAll(); },
+  cards() { const w = Math.min(330, (VW - 90) / 2); return [0, 1].map(i => ({ x: VW / 2 + (i ? 1 : -1) * (w / 2 + 16), y: 306, w, h: 350 })); },
+  choose(i) { this.sel = i; this.done = 0.001; save.mode = i ? 'hard' : 'easy'; persist(); Audio.sfx('item'); },
+  update(dt) {
+    this.t += dt; if (this.done) { this.done += dt; if (this.done > 0.45) { this.on = false; const f = this.cb; this.cb = null; f && f(); } return; }
+    if (this.t < 0.3) return; if (Input.leftP || Input.rightP) { this.sel = Input.rightP ? 1 : 0; Audio.sfx('tap'); }
+    if (Input.tap) { const i = this.cards().findIndex(b => inBtn(b, Input.tap)); if (i >= 0) this.choose(i); } else if (Input.jumpP || Input.actP || Input.enterP) this.choose(this.sel);
+  },
+  draw(c, t) {
+    c.fillStyle = `rgba(48,10,80,${0.62 * Math.min(1, this.t * 4)})`; c.fillRect(-2, -2, VW + 4, VH + 4);
+    popped(c, VW / 2, 70, this.t, () => { c.font = `800 38px ${FONT}`; const w = c.measureText('¿Cómo querés jugar?').width + 80; card(c, VW / 2 - w / 2, 36, w, 66, '#ffb020', 33); txt(c, '¿Cómo querés jugar?', VW / 2, 71, 38, '#b02a86', 'center', null); });
+    const D = [{ n: 'Fácil', k: 'green', im: 'easy', l: ['Los saltos salen solos', 'Nunca perdés caramelos'] }, { n: 'Aventura', k: 'pink', im: 'hard', l: ['Los saltos los hacés vos', 'Cuidá tus 5 caramelos'] }];
+    this.cards().forEach((b, i) => { const d = D[i], me = this.sel === i, z = this.done ? (me ? 1 + Math.sin(Math.min(1, this.done / 0.3) * Math.PI) * 0.06 : 0.96) : me && !isTouch ? 1.02 : 1;
+      popped(c, b.x, b.y, Math.max(0, this.t - 0.08 - i * 0.1), () => { c.save(); c.translate(b.x, b.y); c.scale(z, z); c.translate(-b.x, -b.y); if (this.done && !me) c.globalAlpha = 0.5;
+        const x = b.x - b.w / 2, y = b.y - b.h / 2; if (me && !isTouch) { c.beginPath(); c.roundRect(x - 11, y - 11, b.w + 22, b.h + 22, 42); c.fillStyle = '#ffe066'; c.fill(); }
+        card(c, x, y, b.w, b.h, CANDY[d.k][1], 34); pic(c, window.G3D && G3D.pics ? G3D.pics[d.im] : null, x + 12, y + 12, b.w - 24, 176, 24);
+        d.l.forEach((s, j) => { const sy = y + 214 + j * 32; c.beginPath(); c.arc(x + 34, sy, 10, 0, TAU); c.fillStyle = CANDY[d.k][1]; c.fill(); c.beginPath(); c.moveTo(x + 29, sy); c.lineTo(x + 33, sy + 4.5); c.lineTo(x + 40, sy - 4.5); c.lineWidth = 3; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.stroke(); txt(c, s, x + 52, sy + 2, 21, INK, 'left', null); });
+        btn(c, b.x, y + b.h - 42, b.w - 60, 54, d.n, d.k, false, 30, t); c.restore(); }); });
+  },
+};
+Object.assign(Title, {
+  enter() { this.fresh = true; this.step = -1; this.st = 0; Pick.on = false; Audio.play('title'); },
+  update(dt) {
+    updParts(dt); if (Pick.on) return Pick.update(dt); if (this.step >= 0) this.st += dt;
+    const L = STORY[this.step];
+    if (L) { const n = Math.min(L.text.length, Math.floor(this.st * 30)); if (n > this.ln) { if (n % 2 === 0) Audio.sfx('blip', L.who === 'm' ? 290 + Math.random() * 70 : 540 + Math.random() * 90); this.ln = n; } }
+    if (!Input.anyP) return; Audio.init(); Audio.play('title'); Audio.sfx('tap');
+    if (this.step < 0) { if (save.mode) go(MapScene); else { this.step = 0; this.st = 0; this.ln = 0; } }
+    else if (this.st * 30 < L.text.length) this.st = L.text.length / 30;
+    else if (this.step < STORY.length - 1) { this.step++; this.st = 0; this.ln = 0; }
+    else { this.step = -1; Pick.open(() => go(MapScene)); }
+  },
+  over(c, t) {
+    if (Pick.on) return Pick.draw(c, t); const L = STORY[this.step];
+    if (!L) { if (fadeTo) return; const z = 1 + Math.sin(t * 4) * 0.025; c.save(); c.translate(VW / 2, 482); c.scale(z, z); btn(c, 0, 0, isTouch ? 270 : 420, 62, (isTouch ? '' : 'Espacio: ') + (save.mode ? 'Seguir jugando' : '¡Jugar!'), 'pink', false, 32, t); c.restore(); return; }
+    const isM = L.who === 'm', k = isM ? 'green' : 'pink', col = isM ? '#1fb573' : '#ff4f93', dk = isM ? '#0f8a55' : '#d42a72', w = 660, h = 176, x = VW / 2 - w / 2 + 20, y = 322;
+    c.fillStyle = 'rgba(48,10,80,.38)'; c.fillRect(-2, -2, VW + 4, VH + 4);
+    popped(c, VW / 2, y + h / 2, this.step ? 1 : this.st, () => { card(c, x, y, w, h, col, 36); const face = window.G3D && G3D.faces ? G3D.faces[L.who] : null, n = Math.floor(this.st * 30), typing = n < L.text.length, FR = 88, fx = x + 62, fy = y + h / 2 - 6;
+      popped(c, fx, fy, this.st, () => { c.save(); c.shadowColor = 'rgba(45,8,60,.45)'; c.shadowBlur = 14 * scale * dpr; c.shadowOffsetY = 6 * scale * dpr; c.beginPath(); c.arc(fx, fy, FR + 7, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.restore(); c.beginPath(); c.arc(fx, fy, FR + 3, 0, TAU); c.fillStyle = dk; c.fill();
+        if (face) pic(c, face[typing && Math.floor(t * 9) % 2 ? 1 : 0], fx - FR, fy - FR + (typing ? Math.sin(t * 14) * 1.5 : 0), FR * 2, FR * 2, FR); });
+      pillTag(c, isM ? 'Hermano' : 'Fran', x + 176, y - 2, col, 23);
+      const S = this.step === 3 ? 42 : 31, LH = S * 1.24, rows = wrap(c, L.text, S, w - 205), x0 = x + 178, y0 = y + 72 - (rows.length - 1) * LH / 2 - (rows.length > 2 ? 0 : 2); let idx = 0;
+      rows.forEach((r, i) => { let xx = x0; for (const wd of r.split(' ')) { const key = L.hl.some(q => wd.includes(q)); for (const ch of wd + ' ') { if (idx < n) txt(c, ch, xx, y0 + i * LH, S, key ? dk : INK, 'left', null); c.font = `800 ${S}px ${FONT}`; xx += c.measureText(ch).width; idx++; } } });
+      STORY.forEach((_, i) => { c.beginPath(); c.arc(x + 190 + i * 24, y + h - 24, i === this.step ? 8 : 6, 0, TAU); c.fillStyle = i <= this.step ? col : '#e6c9dc'; c.fill(); });
+      if (!typing) btn(c, x + w - 108, y + h - 8, 172, 56, L.b || 'Seguir', k, false, 28, t); });
+  },
+});
+// ---- mapa: botón para cambiar la dificultad ----
+{ const upd = MapScene.update, drw = MapScene.draw, chip = () => ({ x: 119, y: 98, w: 186, h: 38 });
+  MapScene.update = function (dt) { if (Pick.on) return Pick.update(dt); if (!this.wait && (inBtn(chip(), Input.tap) || Input.upP)) { Pick.open(null); return; } upd.call(this, dt); };
+  MapScene.draw = function (c, t) { drw.call(this, c, t); const b = chip(); btn(c, b.x, b.y, b.w, b.h, 'Modo: ' + (EASY() ? 'fácil' : 'aventura'), EASY() ? 'green' : 'pink', false, 20, t); if (Pick.on) Pick.draw(c, t); }; }
+// ---- nivel ----
+Object.assign(Level, {
+  // en modo fácil una burbuja rescata a Fran y la deja del otro lado
+  topAt(x) { let y = null; for (const s of this.solids()) if (s.kind !== 'pad' && x > s.x - 14 && x < s.x + s.w + 14 && (y === null || s.y < y)) y = s.y; return y; },
+  startBub(ahead = 0) {
+    const f = this.f, D = this.L.drums; if (f.bub) return; let x = f.x + ahead;
+    if (D && !this.pz.ok && f.x > D.pads[0].x - 60) x = D.pads[0].x - 110;   // falta el puente: vuelve junto a los tambores
+    else { while (this.topAt(x) === null && x < this.L.width) x += 10; x += 50; if (x > this.L.goal - 120) x = Math.min(x, this.L.goal - 120); }
+    f.st = 'air'; f.tela = null; f.ground = false; f.board = null; f.vx = 0; f.strum = 0; f.moment = null; f.dir = Math.sign(x - f.x) || 1; const y1 = (this.topAt(x) ?? GROUND) - 60;
+    f.bub = { t: 0, T: clamp(Math.abs(x - f.x) / 430, 1.1, 2.4), x0: f.x, y0: Math.min(f.y, 560), x1: x, y1 }; this.bubs = (this.bubs || 0) + 1; Audio.sfx('whoosh'); puff(f.x, Math.min(f.y, 500), 12, { cols: ['#fff', '#bfe8ff', '#ffd0f0'], sp: 170, ang: -Math.PI / 2, spread: 1.8, g: 200, size: 5 });
+  },
+  updBub(dt) {
+    const f = this.f, b = f.bub; b.t += dt / b.T; const k = Math.min(1, b.t), e = smooth(k); f.x = lerp(b.x0, b.x1, e); f.y = lerp(b.y0, b.y1, smooth(Math.min(1, k * 1.6))) - Math.sin(k * Math.PI) * 110 + Math.sin(f.t * 5) * 3; f.vy = -200; f.vx = 0;
+    if (k >= 1) { f.bub = null; f.vy = 0; f.grabCool = 0.3; f.sq.q = 0.2; Audio.sfx('plop'); puff(f.x, f.y - 40, 18, { type: 'star', cols: ['#fff', '#bfe8ff', '#ffd0f0'], sp: 190, g: 60, size: 5, life: 0.5 }); }
+  },
+  drawBub(c, t) {
+    const f = this.f, b = f.bub, [x, y] = this.toScreen(f.x, f.y - 42), z = this.zoom, k = popIn(b.t * b.T, 5), r = 66 * z * k, w = Math.sin(t * 6) * 0.03; c.save(); c.translate(x, y); c.scale(1 + w, 1 - w);
+    let g = c.createRadialGradient(0, 0, r * 0.55, 0, 0, r); g.addColorStop(0, 'rgba(190,235,255,.05)'); g.addColorStop(0.7, 'rgba(200,190,255,.22)'); g.addColorStop(0.9, 'rgba(255,190,235,.45)'); g.addColorStop(1, 'rgba(255,255,255,.85)'); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fillStyle = g; c.fill();
+    c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 7 * z; c.beginPath(); c.arc(0, 0, r * 0.8, Math.PI * 1.12, Math.PI * 1.42); c.stroke(); c.beginPath(); c.arc(0, 0, r * 0.8, Math.PI * 1.5, Math.PI * 1.54); c.stroke(); c.strokeStyle = 'rgba(140,230,255,.6)'; c.lineWidth = 4 * z; c.beginPath(); c.arc(0, 0, r * 0.86, Math.PI * 0.12, Math.PI * 0.42); c.stroke(); c.restore();
+  },
+  // saltos automáticos: antes de un pozo o de algo que tapa el paso
+  autoJump(dt, dir) {
+    const f = this.f; if (f.ground) f.auto = false; if (!dir) { f.stuckT = 0; return; }
+    if (Math.abs(f.vx) < 25) { f.stuckT = (f.stuckT || 0) + dt; if (f.stuckT > 2.2) { f.stuckT = 0; this.startBub(dir * 170); return; } } else f.stuckT = 0;
+    if (!f.ground || f.strum > 0) return; const S = this.solids(), B = this.L.boards, look = 26 + Math.abs(f.vx) * 0.07;
+    const wall = S.some(s => s.y < f.y - 6 && s.y + s.h > f.y - FH && (dir > 0 ? s.x >= f.x && s.x < f.x + FW / 2 + look : s.x + s.w <= f.x && s.x + s.w > f.x - FW / 2 - look));
+    const ex = f.x + dir * (FW / 2 + 6), foot = o => ex > o.x && ex < o.x + o.w && o.y > f.y - 6, hole = !S.some(foot) && !B.some(foot);
+    if (wall || hole) { Input.jumpP = true; f.auto = true; }
+  },
+  autoTela(dt) {   // en la tela alcanza con mantener la flecha: se hamaca y salta sola
+    const f = this.f, dir = (Input.right ? 1 : 0) - (Input.left ? 1 : 0); f.telaT = dir && f.st === 'hang' ? (f.telaT || 0) + dt : 0;
+    if (f.telaT > 0.75 && f.th * dir > 0.12) { f.telaT = 0; f.dir = dir; Input.jumpP = true; f.w = Math.max(f.w * dir, 1.6) * dir; f.auto = true; }
+  },
+  easyTag(c, t) { c.save(); c.translate(40, 45); const s = 1 + Math.sin(t * 3) * 0.06; c.scale(s, s); const g = c.createRadialGradient(0, 0, 5, 0, 0, 15); g.addColorStop(0, 'rgba(200,240,255,.35)'); g.addColorStop(0.8, 'rgba(255,190,235,.7)'); g.addColorStop(1, '#fff'); c.beginPath(); c.arc(0, 0, 15, 0, TAU); c.fillStyle = g; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, 10, Math.PI * 1.1, Math.PI * 1.45); c.stroke(); c.restore(); txt(c, 'Modo fácil', 64, 47, 25, '#fff', 'left', 'rgba(58,20,80,.7)', 5); },
+  // ---- se terminaron los caramelos ----
+  oopsBtns() { const x = VW / 2 + 150, w = 290; return [{ x, y: 268, w, h: 54, t: 'Probar otra vez', k: 'pink' }, { x, y: 340, w, h: 54, t: 'Seguir en modo fácil', k: 'green' }, { x, y: 412, w, h: 54, t: 'Volver al mapa', k: 'violet' }]; },
+  updOops(dt) {
+    this.bT += dt; if (this.bT < 0.6) { this.oSel = 0; return; } const B = this.oopsBtns();
+    if (Input.leftP || Input.upP) { this.oSel = (this.oSel + 2) % 3; Audio.sfx('tap'); } if (Input.rightP || Input.downP) { this.oSel = (this.oSel + 1) % 3; Audio.sfx('tap'); }
+    let i = -1; if (Input.tap) i = B.findIndex(b => inBtn(b, Input.tap)); else if (Input.jumpP || Input.actP || Input.enterP) i = this.oSel; if (i < 0) return; Audio.sfx('tap');
+    if (i === 0) { this.load(this.L.id); Audio.play(this.L.song); }
+    else if (i === 1) { save.mode = 'easy'; persist(); this.lives = 5; this.state = 'play'; this.respawn(false); this.banner = { text: '¡Modo fácil!', t: 0 }; Audio.sfx('item'); }
+    else { this.state = 'play'; go(MapScene); }
+  },
+  drawOops(c, t) {
+    c.fillStyle = `rgba(48,10,80,${0.6 * Math.min(1, this.bT * 3)})`; c.fillRect(-2, -2, VW + 4, VH + 4); const w = 690, h = 392, x = VW / 2 - w / 2, y = 88;
+    popped(c, VW / 2, y + h / 2, this.bT, () => { card(c, x, y, w, h, '#9a5cf0', 38); txt(c, '¡Uy! Nos quedamos sin caramelos', VW / 2, y + 48, 36, '#b02a86', 'center', null);
+      c.beginPath(); c.roundRect(x + 24, y + 86, 316, 280, 30); c.fillStyle = '#fff'; c.fill(); pic(c, window.G3D && G3D.pics ? G3D.pics.oops : null, x + 30, y + 92, 304, 268, 25);
+      const cols = ['#ff5fa2', '#ff9b2f', '#ffd23b', '#3ccf7a', '#2fb3ff']; for (let i = 0; i < 5; i++) { c.save(); c.globalAlpha = 0.4; c.translate(x + 74 + i * 54, y + 340 + Math.sin(t * 2 + i) * 2); c.beginPath(); c.arc(0, 0, 0, 0, TAU); drawCandy(c, cols[i], 1.2); c.restore(); }
+      this.oopsBtns().forEach((b, i) => btn(c, b.x, b.y, b.w, b.h, b.t, b.k, i === this.oSel, 26, t)); });
+  },
+  pauseBtns() { return [{ t: 'Seguir jugando' }, { t: 'Volver al mapa' }, { t: save.muted ? 'Prender sonido' : 'Apagar sonido' }, { t: 'Modo: ' + (EASY() ? 'fácil' : 'aventura') }].map((b, i) => ({ ...b, x: VW / 2, y: 222 + i * 74 })); },
+  drawPause(c, t) {
+    c.fillStyle = 'rgba(48,10,80,.66)'; c.fillRect(-2, -2, VW + 4, VH + 4); card(c, VW / 2 - 200, 74, 400, 422, '#9a5cf0', 40); txt(c, 'Pausa', VW / 2, 134, 46, '#b02a86', 'center', null);
+    this.pauseBtns().forEach((b, i) => btn(c, b.x, b.y, 320, 54, b.t, ['pink', 'violet', 'gold', 'green'][i], i === this.pauseSel, 27, t));
+  },
+});
+
 // ---------- bucle principal ----------
 let last = performance.now(), T = 0; const PADS = [...document.querySelectorAll('.pad')];
 setScene(Title);
@@ -2883,8 +3008,8 @@ function loop(now) {
     if (scene.update) { const n = Math.max(1, Math.ceil(dt / (1 / 120))); for (let i = 0; i < n; i++) { scene.update(dt / n); clearPressed(); } } }   // física en pasos cortos y parejos
   Audio.tick();
   const playing = scene === Level;
-  const padVis = (playing || scene === MapScene) ? 'visible' : 'hidden'; if (padVis !== loop.pv) { loop.pv = padVis; PADS.forEach(p => p.style.visibility = padVis); }
-  bPause.style.visibility = playing ? 'visible' : 'hidden';
+  const padVis = ((playing && Level.state !== 'oops' && Level.state !== 'pause') || scene === MapScene) && !Pick.on ? 'visible' : 'hidden'; if (padVis !== loop.pv) { loop.pv = padVis; PADS.forEach(p => p.style.visibility = padVis); }
+  bPause.style.visibility = playing && Level.state !== 'oops' ? 'visible' : 'hidden';
   if (!playing) bDown.hidden = true;
   ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
   ctx.clearRect(0, 0, VW, VH);
@@ -2900,6 +3025,6 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.SFWX = { LEVELS, GEMS, COATS, Level, parts, pose: SFW.pose, riderPose: SFW.riderPose, ICE_COATS, PAINT_COATS, FRIEND_STYLES, invHip, smooth, RUN, get VW() { return VW; } };
+window.SFWX = { card, PAD_COL, FONT, LEVELS, GEMS, COATS, Level, parts, pose: SFW.pose, riderPose: SFW.riderPose, ICE_COATS, PAINT_COATS, FRIEND_STYLES, invHip, smooth, RUN, get VW() { return VW; } };
 window.__sfw = { Level, MapScene, Title, PartyScene, save, go, setScene, Input, get scene() { return scene; } };
 })();
